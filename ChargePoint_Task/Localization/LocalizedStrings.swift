@@ -23,6 +23,7 @@ enum LocalizedStrings {
     // MARK: - Algorithm Names
     static let greedyAlgorithm = "Shortest Time First"
     static let maxEnergyAlgorithm = "Max Energy First"
+    static let dynamicProgrammingAlgorithm = "Optimal (DP)"
     
     // MARK: - Controls & Actions
     static let hoursLimit = "Hours limit"

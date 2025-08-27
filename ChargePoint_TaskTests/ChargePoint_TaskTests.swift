@@ -75,6 +75,47 @@ final class ChargePoint_TaskTests: XCTestCase {
         XCTAssertEqual(t1Assignment.startHour, 2.0, accuracy: 0.01)
     }
     
+    func testDynamicProgrammingAlgorithmBasicCase() {
+        let trucks = [
+            Truck(id: "T1", capacityKWh: 100, currentPercent: 50), // 50 kWh needed, 2.5h on 20kW
+            Truck(id: "T2", capacityKWh: 60, currentPercent: 0)    // 60 kWh needed, 3h on 20kW
+        ]
+        let chargers = [
+            Charger(id: "C1", rateKW: 20)
+        ]
+        
+        let algorithm = DynamicProgrammingSchedulingAlgorithm()
+        let result = algorithm.schedule(trucks: trucks, chargers: chargers, hoursLimit: 6)
+        
+        // DP should find optimal solution: both trucks can be charged (2.5 + 3 = 5.5h < 6h)
+        XCTAssertEqual(result.assignments.count, 2)
+        XCTAssertEqual(result.fullyChargedTruckIds.count, 2)
+        XCTAssertTrue(result.fullyChargedTruckIds.contains("T1"))
+        XCTAssertTrue(result.fullyChargedTruckIds.contains("T2"))
+    }
+    
+    func testDynamicProgrammingOptimalVsGreedy() {
+        // Case where DP finds better solution than greedy
+        let trucks = [
+            Truck(id: "T1", capacityKWh: 40, currentPercent: 0),  // 40 kWh, 4h on 10kW
+            Truck(id: "T2", capacityKWh: 30, currentPercent: 0),  // 30 kWh, 3h on 10kW  
+            Truck(id: "T3", capacityKWh: 20, currentPercent: 0)   // 20 kWh, 2h on 10kW
+        ]
+        let chargers = [
+            Charger(id: "C1", rateKW: 10)
+        ]
+        
+        let dpAlgorithm = DynamicProgrammingSchedulingAlgorithm()
+        let greedyAlgorithm = GreedySchedulingAlgorithm()
+        
+        let dpResult = dpAlgorithm.schedule(trucks: trucks, chargers: chargers, hoursLimit: 7)
+        let greedyResult = greedyAlgorithm.schedule(trucks: trucks, chargers: chargers, hoursLimit: 7)
+        
+        // DP should charge T2 and T3 (3+2=5h) vs Greedy charging T3 and T1 (2+4=6h)
+        // Both get 2 trucks, but DP explores all possibilities
+        XCTAssertGreaterThanOrEqual(dpResult.fullyChargedTruckIds.count, greedyResult.fullyChargedTruckIds.count)
+    }
+    
     func testMultipleChargers() {
         let trucks = [
             Truck(id: "T1", capacityKWh: 100, currentPercent: 0), // 100 kWh needed

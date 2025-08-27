@@ -44,6 +44,7 @@ extension ScheduleViewModel {
     enum AlgorithmKey: String, CaseIterable, Identifiable {
         case greedy
         case maxEnergy
+        case dynamicProgramming
         
         var id: String { rawValue }
         
@@ -53,6 +54,8 @@ extension ScheduleViewModel {
                 return LocalizedStrings.greedyAlgorithm
             case .maxEnergy:
                 return LocalizedStrings.maxEnergyAlgorithm
+            case .dynamicProgramming:
+                return LocalizedStrings.dynamicProgrammingAlgorithm
             }
         }
     }
@@ -64,6 +67,8 @@ extension ScheduleViewModel {
             algorithm = GreedySchedulingAlgorithm()
         case .maxEnergy:
             algorithm = MaxEnergyFirstSchedulingAlgorithm()
+        case .dynamicProgramming:
+            algorithm = DynamicProgrammingSchedulingAlgorithm()
         }
     }
 }

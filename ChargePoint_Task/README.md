@@ -55,13 +55,15 @@ The application follows a clean architecture with clear separation of concerns:
 
 ### Key Components
 
-#### Models (`Model/ScheduleModel.swift`)
+#### Models
+The app uses separate model files for better organization:
+
+**`Model/ScheduleModel.swift` - Core Domain Models:**
 ```swift
 struct Truck: Hashable {
     let id: String
     let capacityKWh: Double
     let currentPercent: Double
-    var energyNeededKWh: Double // Computed property
 }
 
 struct Charger: Hashable {
@@ -70,27 +72,60 @@ struct Charger: Hashable {
 }
 
 struct Assignment: Hashable {
+    let id = UUID() // Unique identifier for SwiftUI
     let chargerId: String
     let truckId: String
     let startHour: Double
     let endHour: Double
 }
+```
 
-struct ScheduleResult {
+**`Model/DetailScheduleModel.swift` - Detail Screen Models:**
+```swift
+struct ScheduleResult: Hashable {
     let assignments: [Assignment]
     let fullyChargedTruckIds: Set<String>
     let hoursLimit: Double
 }
+
+struct DetailScheduleModel {
+    let scheduleResult: ScheduleResult
+    let allTrucks: [Truck]
+    let allChargers: [Charger]
+}
+```
+
+**`Model/Models+Extension.swift` - Computed Properties:**
+```swift
+extension Truck {
+    var energyNeededKWh: Double {
+        capacityKWh * max(0, (100 - currentPercent) / 100.0)
+    }
+}
+
+extension ScheduleResult {
+    var trucksChargedCount: Int {
+        fullyChargedTruckIds.count
+    }
+}
+
+extension DetailScheduleModel {
+    var unscheduledTrucks: [Truck] {
+        allTrucks.filter { !scheduleResult.fullyChargedTruckIds.contains($0.id) }
+    }
+}
 ```
 
 #### Algorithms (`Algorithms/`)
-Two scheduling strategies implementing `SchedulingAlgorithmProtocol`:
+Three scheduling strategies implementing `SchedulingAlgorithmProtocol`:
 
 **1. Greedy Scheduling Algorithm (Shortest Time First)**
 This algorithm prioritizes trucks that need the least charging time. The logic is:
 - Calculate charging time for each truck: `energyNeeded / chargerRate`
 - Sort trucks by ascending charging time
 - Assign trucks to chargers in this order
+
+*How it solves the problem:* By always choosing the truck that finishes fastest, it leaves maximum time remaining for other trucks. This "greedy" approach of making the locally optimal choice (shortest time) often leads to good global results.
 
 *Example:* Truck A needs 2 hours, Truck B needs 4 hours → Truck A charges first
 *Advantage:* Maximizes throughput by handling quick jobs first
@@ -102,11 +137,38 @@ This algorithm prioritizes trucks that need the most energy (longest charging ti
 - Sort trucks by descending energy needed
 - Assign trucks to chargers in this order
 
+*How it solves the problem:* By tackling the most energy-hungry trucks first, it ensures that if time runs out, at least the trucks with the greatest charging needs have been handled. This prevents a scenario where many small trucks are charged but critical high-capacity trucks are left uncharged.
+
 *Example:* Truck A needs 80 kWh, Truck B needs 30 kWh → Truck A charges first
 *Advantage:* Ensures high-capacity trucks get priority
 *Best for:* When fleet readiness and range are critical
 
-Both algorithms use a shared implementation with a min-heap to efficiently assign trucks to the earliest available charger.
+**3. Dynamic Programming Algorithm (Optimal)**
+This algorithm finds the mathematically optimal solution by exploring all possible assignments. The logic is:
+- Uses memoization to cache subproblem results
+- For each truck, considers: skip OR assign to each available charger
+- Recursively solves for remaining trucks with updated charger availability
+- Returns the assignment that maximizes the number of fully charged trucks
+
+*How it solves the problem:* Unlike heuristic approaches, this algorithm exhaustively explores the entire solution space. It considers every possible combination of truck-to-charger assignments and timing, then selects the combination that charges the maximum number of trucks. The memoization prevents recalculating the same subproblems, making it feasible for moderate-sized inputs.
+
+*Example:* Considers all combinations to find the absolute best solution
+*Advantage:* Guaranteed optimal result - maximum trucks charged
+*Best for:* When you need the mathematically best solution regardless of computation time
+
+The first two algorithms use a shared implementation with a min-heap for efficient charger assignment.
+
+#### Algorithm Comparison Example
+Consider this scenario: 3 trucks, 1 charger (20kW), 5-hour time limit:
+- Truck A: 100kWh capacity, 75% charged → needs 25kWh (1.25h)
+- Truck B: 80kWh capacity, 25% charged → needs 60kWh (3h)  
+- Truck C: 60kWh capacity, 50% charged → needs 30kWh (1.5h)
+
+**Greedy (Shortest Time First):** A→C→B (charges A+C, B doesn't fit)
+**Max Energy First:** B→C→A (charges B+C, A doesn't fit)
+**Dynamic Programming:** A→C→B or B→C (explores both, picks best)
+
+Each algorithm makes different trade-offs based on its strategy for solving the optimization problem.
 
 #### Priority Queue (`Utilities/PriorityQueue.swift`)
 Generic min-heap implementation for efficient charger availability tracking.
@@ -120,7 +182,8 @@ energyNeeded = capacityKWh × (100 - currentPercent) / 100
 ```
 
 ### Scheduling Algorithm Flow
-The core scheduling logic follows these steps:
+
+**For Greedy and Max Energy First algorithms:**
 
 1. **Sort trucks** based on the selected strategy:
    - Greedy: shortest charging time first
@@ -138,30 +201,47 @@ The core scheduling logic follows these steps:
 
 4. **Return results** with all successful assignments and list of charged trucks
 
-This approach ensures optimal charger utilization while respecting the time constraint.
+**For Dynamic Programming algorithm:**
+
+1. **Initialize memoization** - cache for storing subproblem results
+
+2. **Recursive function** `dp(truckIndex, chargerTimes)`:
+   - Base case: if no trucks left, return (0 trucks charged, empty assignments)
+   - For current truck, try two options:
+     - **Skip truck**: solve for remaining trucks with same charger availability
+     - **Assign to each charger**: if time permits, solve for remaining trucks with updated availability
+   - Return the option that charges the most trucks
+
+3. **Memoization key**: combines truck index and charger availability states
+
+4. **Return optimal result** with maximum trucks charged and their assignments
+
+This approach ensures optimal solutions while the first two provide efficient heuristic solutions.
 
 ### UI Features
 
 **Main Screen (`ContentView`)**
-- **Algorithm Selection**: Switch between scheduling strategies
+- **Algorithm Selection**: Switch between three scheduling strategies (Greedy, Max Energy, Optimal DP)
 - **Input Display**: Shows truck capacities, current charge levels, and charger rates
-- **Results Summary**: Displays charged vs. total trucks and unscheduled vehicles
+- **Time Window**: Adjustable hours limit with stepper control
 - **Navigation**: Tap "Compute Schedule" to navigate to detailed results
 
 **Detail Screen (`DetailScheduleView`)**
-- **Schedule Overview**: High-level metrics and efficiency indicators
-- **Detailed Metrics**: Energy scheduled, utilization rates, active chargers
-- **Interactive Timeline**: Hourly view of charging activity
-- **Charger Details**: Per-charger schedules with utilization percentages
-- **Display Controls**: Sort options and visibility toggles
+- **Schedule Summary**: High-level metrics showing trucks charged and time limit
+- **Per-Charger Schedule**: Detailed timeline of assignments for each charger
+- **Unscheduled Trucks**: Clear indication of trucks that couldn't be accommodated
 - **Navigation**: Clean back navigation with Router pattern
 
 ## Usage
 
 ### Running the App
 1. Build and run on iOS simulator or device
-2. Use the algorithm picker to compare strategies
-3. Tap "Compute Schedule" to generate results
+2. Use the algorithm picker to compare all three strategies:
+   - **Shortest Time First**: Fast heuristic, good throughput
+   - **Max Energy First**: Prioritizes high-capacity trucks
+   - **Optimal (DP)**: Guaranteed best solution, slower for large inputs
+3. Adjust time limit using the stepper control
+4. Tap "Compute Schedule" to generate and view results
 
 ### Modifying Inputs
 Edit `Config/SampleData.swift`:
@@ -234,7 +314,8 @@ ChargePoint_Task/
 ├── Algorithms/
 │   ├── SchedulingAlgorithmProtocol.swift
 │   ├── GreedySchedulingAlgorithm.swift
-│   └── MaxEnergyFirstSchedulingAlgorithm.swift
+│   ├── MaxEnergyFirstSchedulingAlgorithm.swift
+│   └── DynamicProgrammingSchedulingAlgorithm.swift
 ├── Utilities/
 │   └── PriorityQueue.swift
 ├── Config/
@@ -276,6 +357,13 @@ ChargePoint_Task/
 - Trucks have significantly different charging requirements
 - Example scenario: Long-haul freight or emergency services
 
+**When to use Dynamic Programming (Optimal):**
+- You need the mathematically best possible solution
+- Computation time is less critical than optimality
+- You want to compare other algorithms against the optimal baseline
+- Small to medium fleet sizes (performance degrades with large inputs)
+- Example scenario: Critical operations where maximum fleet readiness is essential
+
 ### Technical Choices
 
 **Architecture Patterns**
@@ -285,8 +373,9 @@ ChargePoint_Task/
 - **SOLID Principles**: Maintainable and extensible codebase
 
 **Data Structures & Algorithms**
-- **Min-Heap**: Efficient O(log n) charger assignment
-- **Greedy Algorithms**: Practical solutions with good performance
+- **Min-Heap**: Efficient O(log n) charger assignment for heuristic algorithms
+- **Greedy Algorithms**: Fast practical solutions with good performance
+- **Dynamic Programming**: Optimal solutions with memoization for efficiency
 
 **UI/UX Design**
 - **SwiftUI**: Modern declarative UI framework
@@ -303,9 +392,10 @@ ChargePoint_Task/
 ## Future Enhancements
 
 ### Algorithm Improvements
-- **Optimal Scheduling**: Dynamic programming or integer linear programming for true optimality
 - **Priority-Based**: Weight trucks by importance/route criticality
 - **Predictive**: Consider historical charging patterns and truck usage
+- **Constraint Optimization**: Handle complex real-world constraints (temperature, battery degradation)
+- **Multi-Objective**: Balance multiple goals (cost, time, battery health)
 
 ### UI/UX Enhancements
 - **Interactive Timeline**: Gantt chart visualization of charging schedule
@@ -329,6 +419,15 @@ ChargePoint_Task/
 
 ## Performance Characteristics
 
+### Algorithm Complexity
+
+**Greedy and Max Energy First:**
 - **Time Complexity**: O(n log m) where n = trucks, m = chargers
 - **Space Complexity**: O(n + m) for assignments and charger heap
 - **Tested Scale**: 100 trucks, 10 chargers in <100ms
+
+**Dynamic Programming:**
+- **Time Complexity**: O(n × c^n) where c = chargers (with memoization optimization)
+- **Space Complexity**: O(n × c^n) for memoization cache
+- **Practical Limit**: ~10-15 trucks for reasonable performance
+- **Advantage**: Guaranteed optimal solution
