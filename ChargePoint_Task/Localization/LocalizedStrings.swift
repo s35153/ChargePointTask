@@ -10,6 +10,7 @@ import Foundation
 enum LocalizedStrings {
     // MARK: - Navigation & App
     static let appTitle = "Fleet Scheduler"
+    static let detailScheduleTitle = "Schedule Details"
     
     // MARK: - UI Sections
     static let algorithmSection = "Algorithm"

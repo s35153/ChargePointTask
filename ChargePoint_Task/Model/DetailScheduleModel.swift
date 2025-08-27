@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct ScheduleResult {
+struct ScheduleResult: Hashable {
     let assignments: [Assignment]
     let fullyChargedTruckIds: Set<String>
     let hoursLimit: Double

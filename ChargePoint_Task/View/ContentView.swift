@@ -22,7 +22,7 @@ struct ContentView: View {
                             }
                         }
                         .pickerStyle(.segmented)
-                        .onChange(of: vm.selectedAlgorithmKey) { _ in
+                        .onChange(of: vm.selectedAlgorithmKey) {
                             vm.updateAlgorithm(for: vm.selectedAlgorithmKey)
                         }
                     }

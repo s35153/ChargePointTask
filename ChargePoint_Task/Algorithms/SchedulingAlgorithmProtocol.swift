@@ -21,7 +21,8 @@ extension SchedulingAlgorithmProtocol {
         var chargedTrucks: Set<String> = []
         
         for truck in sortedTrucks {
-            guard var (availableTime, charger) = chargerHeap.pop() else { continue }
+            guard let (availableTime, charger) = chargerHeap.pop() else { continue }
+            var currentAvailableTime = availableTime
             
             let timeNeeded = truck.energyNeededKWh / charger.rateKW
             let endTime = availableTime + timeNeeded
@@ -34,10 +35,10 @@ extension SchedulingAlgorithmProtocol {
                     endHour: endTime
                 ))
                 chargedTrucks.insert(truck.id)
-                availableTime = endTime
+                currentAvailableTime = endTime
             }
             
-            chargerHeap.push((availableTime, charger))
+            chargerHeap.push((currentAvailableTime, charger))
         }
         
         return ScheduleResult(

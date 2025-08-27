@@ -7,34 +7,14 @@
 
 import SwiftUI
 
-enum NavigationDestination: Hashable, Equatable {
+enum NavigationDestination: Hashable {
     case detailScheduler(ScheduleResult)
-    
-    func hash(into hasher: inout Hasher) {
-        switch self {
-        case .detailScheduler(let result):
-            hasher.combine("detailScheduler")
-            hasher.combine(result.hoursLimit)
-            hasher.combine(result.assignments.count)
-            hasher.combine(result.fullyChargedTruckIds)
-        }
-    }
-    
-    static func == (lhs: NavigationDestination, rhs: NavigationDestination) -> Bool {
-        switch (lhs, rhs) {
-        case (.detailScheduler(let lhsResult), .detailScheduler(let rhsResult)):
-            return lhsResult.hoursLimit == rhsResult.hoursLimit &&
-                   lhsResult.assignments.count == rhsResult.assignments.count &&
-                   lhsResult.fullyChargedTruckIds == rhsResult.fullyChargedTruckIds
-        }
-    }
 }
 
+@MainActor
 protocol RouterProtocol: ObservableObject {
     var navigationPath: NavigationPath { get set }
     func navigate(to destination: NavigationDestination)
-    func navigateBack()
-    func popToRoot()
 }
 
 @MainActor
@@ -43,14 +23,5 @@ class AppRouter: RouterProtocol {
     
     func navigate(to destination: NavigationDestination) {
         navigationPath.append(destination)
-    }
-    
-    func navigateBack() {
-        guard !navigationPath.isEmpty else { return }
-        navigationPath.removeLast()
-    }
-    
-    func popToRoot() {
-        navigationPath.removeLast(navigationPath.count)
     }
 }

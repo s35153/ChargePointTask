@@ -18,15 +18,44 @@ You manage a mail delivery fleet with 4 trucks that need overnight charging in a
 
 ## Architecture
 
-### MVVM Pattern
-- **Models**: `Truck`, `Charger`, `Assignment`, `ScheduleResult`
-- **Views**: `ContentView`, `ScheduleView`
-- **ViewModels**: `ScheduleViewModel`
+### MVVM + Router Pattern
+The application follows a clean architecture with clear separation of concerns:
+
+- **Models**: Domain models and screen-specific data structures
+- **Views**: SwiftUI views with minimal logic
+- **ViewModels**: Business logic and state management
+- **Router**: Navigation management following the Coordinator pattern
 - **Algorithms**: Pluggable scheduling strategies
+
+### SOLID Principles Implementation
+
+**Single Responsibility Principle (SRP)**
+- Each class has one reason to change
+- ViewModels handle only their specific screen logic
+- Models contain only data and computed properties
+- Views handle only UI presentation
+
+**Open/Closed Principle (OCP)**
+- New scheduling algorithms can be added without modifying existing code
+- Router can be extended with new destinations
+- ViewModels can be extended with new functionality
+
+**Liskov Substitution Principle (LSP)**
+- Any `SchedulingAlgorithmProtocol` implementation can replace another
+- `RouterProtocol` implementations are interchangeable
+
+**Interface Segregation Principle (ISP)**
+- Protocols are focused and specific (e.g., `RouterProtocol`, `DetailScheduleViewModelProtocol`)
+- No client depends on methods it doesn't use
+
+**Dependency Inversion Principle (DIP)**
+- High-level modules depend on abstractions, not concretions
+- ViewModels depend on protocol abstractions
+- Dependency injection used throughout
 
 ### Key Components
 
-#### Models (`Model/DomainModels.swift`)
+#### Models (`Model/ScheduleModel.swift`)
 ```swift
 struct Truck: Hashable {
     let id: String
@@ -112,10 +141,20 @@ The core scheduling logic follows these steps:
 This approach ensures optimal charger utilization while respecting the time constraint.
 
 ### UI Features
+
+**Main Screen (`ContentView`)**
 - **Algorithm Selection**: Switch between scheduling strategies
 - **Input Display**: Shows truck capacities, current charge levels, and charger rates
 - **Results Summary**: Displays charged vs. total trucks and unscheduled vehicles
-- **Schedule Details**: Per-charger timeline with start/end times and durations
+- **Navigation**: Tap "Compute Schedule" to navigate to detailed results
+
+**Detail Screen (`DetailScheduleView`)**
+- **Schedule Overview**: High-level metrics and efficiency indicators
+- **Detailed Metrics**: Energy scheduled, utilization rates, active chargers
+- **Interactive Timeline**: Hourly view of charging activity
+- **Charger Details**: Per-charger schedules with utilization percentages
+- **Display Controls**: Sort options and visibility toggles
+- **Navigation**: Clean back navigation with Router pattern
 
 ## Usage
 
@@ -181,12 +220,17 @@ ChargePoint_Task/
 ├── App/
 │   └── ChargePoint_TaskApp.swift
 ├── Model/
-│   └── DomainModels.swift
+│   ├── ScheduleModel.swift
+│   └── DetailScheduleModels.swift
 ├── View/
 │   ├── ContentView.swift
-│   └── ScheduleView.swift
+│   ├── ScheduleView.swift
+│   └── DetailScheduleView.swift
 ├── ViewModel/
-│   └── ScheduleViewModel.swift
+│   ├── ScheduleViewModel.swift
+│   └── DetailScheduleViewModel.swift
+├── Navigation/
+│   └── AppRouter.swift
 ├── Algorithms/
 │   ├── SchedulingAlgorithmProtocol.swift
 │   ├── GreedySchedulingAlgorithm.swift
@@ -200,6 +244,21 @@ ChargePoint_Task/
 └── Tests/
     └── ChargePoint_TaskTests.swift
 ```
+
+### Architecture Layers
+
+**Presentation Layer**
+- Views: SwiftUI views with minimal logic
+- ViewModels: Business logic and state management
+- Router: Navigation coordination
+
+**Business Layer**
+- Algorithms: Scheduling strategy implementations
+- Models: Domain entities and business rules
+
+**Infrastructure Layer**
+- Utilities: Reusable components (PriorityQueue)
+- Configuration: Sample data and localization
 
 ## Design Decisions
 
@@ -218,10 +277,22 @@ ChargePoint_Task/
 - Example scenario: Long-haul freight or emergency services
 
 ### Technical Choices
-- **Min-Heap**: Efficient O(log n) charger assignment
+
+**Architecture Patterns**
+- **MVVM + Router**: Clean separation with centralized navigation
 - **Protocol-Oriented Design**: Easy algorithm swapping and testing
-- **MVVM**: Clean separation of concerns and testability
+- **Dependency Injection**: Loose coupling and better testability
+- **SOLID Principles**: Maintainable and extensible codebase
+
+**Data Structures & Algorithms**
+- **Min-Heap**: Efficient O(log n) charger assignment
+- **Greedy Algorithms**: Practical solutions with good performance
+
+**UI/UX Design**
+- **SwiftUI**: Modern declarative UI framework
+- **Navigation Stack**: iOS 16+ navigation with type safety
 - **Centralized Localization**: Future-ready for internationalization
+- **Accessibility**: VoiceOver support and semantic labels
 
 ### Assumptions
 - Linear charging curve (no tapering)
