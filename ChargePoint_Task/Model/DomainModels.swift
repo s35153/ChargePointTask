@@ -10,9 +10,7 @@ import Foundation
 struct Truck: Hashable {
     let id: String
     let capacityKWh: Double
-    let currentPercent: Double
-    
-    var energyNeededKWh: Double { capacityKWh * max(0, (100 - currentPercent) / 100.0) }
+    let currentPercent: Double    
 }
 
 struct Charger: Hashable {
@@ -32,6 +30,4 @@ struct ScheduleResult {
     let assignments: [Assignment]
     let fullyChargedTruckIds: Set<String>
     let hoursLimit: Double
-    
-    var trucksChargedCount: Int { fullyChargedTruckIds.count }
 }

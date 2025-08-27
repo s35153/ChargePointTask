@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct GreedySchedulingAlgorithm: SchedulingAlgorithm {
+struct GreedySchedulingAlgorithm: SchedulingAlgorithmProtocol {
     func schedule(trucks: [Truck], chargers: [Charger], hoursLimit: Double) -> ScheduleResult {
         let sortedTrucks = trucks.sorted { lhs, rhs in
             lhs.energyNeededKWh < rhs.energyNeededKWh

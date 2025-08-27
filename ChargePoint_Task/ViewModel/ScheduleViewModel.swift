@@ -10,14 +10,14 @@ import SwiftUI
 
 @MainActor
 class ScheduleViewModel: ObservableObject {
-    private var algorithm: SchedulingAlgorithm
+    private var algorithm: SchedulingAlgorithmProtocol
     @Published var selectedAlgorithmKey: AlgorithmKey = .greedy
     @Published var trucks: [Truck] = []
     @Published var chargers: [Charger] = []
     @Published var hoursLimit: Double = 8
     @Published var result: ScheduleResult?
 
-    init(algorithm: SchedulingAlgorithm = GreedySchedulingAlgorithm(),
+    init(algorithm: SchedulingAlgorithmProtocol = GreedySchedulingAlgorithm(),
          trucks: [Truck] = [],
          chargers: [Charger] = [],
          hoursLimit: Double = 8) {

@@ -7,6 +7,6 @@
 
 import Foundation
 
-protocol SchedulingAlgorithm {
+protocol SchedulingAlgorithmProtocol {
     func schedule(trucks: [Truck], chargers: [Charger], hoursLimit: Double) -> ScheduleResult
 }

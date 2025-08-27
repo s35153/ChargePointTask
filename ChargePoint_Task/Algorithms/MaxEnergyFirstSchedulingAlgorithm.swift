@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct MaxEnergyFirstSchedulingAlgorithm: SchedulingAlgorithm {
+struct MaxEnergyFirstSchedulingAlgorithm: SchedulingAlgorithmProtocol {
     func schedule(trucks: [Truck], chargers: [Charger], hoursLimit: Double) -> ScheduleResult {
         let sortedTrucks = trucks.sorted { lhs, rhs in
             lhs.energyNeededKWh > rhs.energyNeededKWh
