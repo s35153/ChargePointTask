@@ -14,6 +14,17 @@ struct ContentView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    GroupBox("Algorithm") {
+                        Picker("Algorithm", selection: $vm.selectedAlgorithmKey) {
+                            ForEach(ScheduleViewModel.AlgorithmKey.allCases) { key in
+                                Text(key.rawValue).tag(key)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .onChange(of: vm.selectedAlgorithmKey) { _ in
+                            vm.updateAlgorithm(for: vm.selectedAlgorithmKey)
+                        }
+                    }
                     GroupBox("Time Window") {
                         HStack {
                             Text("Hours limit")
@@ -73,6 +84,7 @@ struct ContentView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("Hours limit: \(Int(result.hoursLimit)) h")
                                 Text("Fully charged: \(result.trucksChargedCount)/\(vm.trucks.count)")
+                                Text("Algorithm: \(vm.selectedAlgorithmKey.rawValue)")
                                 if !vm.unscheduledTrucks.isEmpty {
                                     Text("Unscheduled: \(vm.unscheduledTrucks.map{ $0.id }.joined(separator: ", "))")
                                 }

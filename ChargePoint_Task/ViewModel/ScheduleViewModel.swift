@@ -10,7 +10,8 @@ import SwiftUI
 
 @MainActor
 class ScheduleViewModel: ObservableObject {
-    private let algorithm: SchedulingAlgorithm
+    private var algorithm: SchedulingAlgorithm
+    @Published var selectedAlgorithmKey: AlgorithmKey = .greedy
     @Published var trucks: [Truck] = []
     @Published var chargers: [Charger] = []
     @Published var hoursLimit: Double = 8
@@ -36,5 +37,23 @@ class ScheduleViewModel: ObservableObject {
         guard let result else { return [] }
         let charged = result.fullyChargedTruckIds
         return trucks.filter { !charged.contains($0.id) }
+    }
+}
+
+extension ScheduleViewModel {
+    enum AlgorithmKey: String, CaseIterable, Identifiable {
+        case greedy = "Shortest Time First"
+        case maxEnergy = "Max Energy First"
+        var id: String { rawValue }
+    }
+
+    func updateAlgorithm(for key: AlgorithmKey) {
+        selectedAlgorithmKey = key
+        switch key {
+        case .greedy:
+            algorithm = GreedySchedulingAlgorithm()
+        case .maxEnergy:
+            algorithm = MaxEnergyFirstSchedulingAlgorithm()
+        }
     }
 }
