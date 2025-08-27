@@ -11,15 +11,17 @@ struct ScheduleView: View {
     let schedule: ScheduleResult
     
     var body: some View {
-        VStack(alignment: .leading) {
-            // Detailed list grouped by charger
-            List {
+        VStack(alignment: .leading, spacing: 12) {
+            // Use LazyVStack so this view sizes to its content within outer ScrollView
+            LazyVStack(alignment: .leading, spacing: 12) {
                 ForEach(groupedByCharger.keys.sorted(), id: \.self) { chargerId in
-                    Section(header: Text("Charger \(chargerId)")) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Charger \(chargerId)")
+                            .font(.headline)
                         ForEach(groupedByCharger[chargerId] ?? [], id: \.id) { assignment in
-                            VStack(alignment: .leading) {
+                            VStack(alignment: .leading, spacing: 4) {
                                 Text("Truck \(assignment.truckId)")
-                                    .font(.headline)
+                                    .font(.subheadline).bold()
                                 HStack {
                                     Text("Start: \(assignment.startHour, specifier: "%.1f")h")
                                     Text("End: \(assignment.endHour, specifier: "%.1f")h")
@@ -31,6 +33,7 @@ struct ScheduleView: View {
                             }
                         }
                     }
+                    Divider()
                 }
             }
         }

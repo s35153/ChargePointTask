@@ -1,5 +1,5 @@
 //
-//  Scheduler.swift
+//  SchedulingAlgorithm.swift
 //  ChargePoint_Task
 //
 //  Created by Sheetal Jha on 27/08/25.
