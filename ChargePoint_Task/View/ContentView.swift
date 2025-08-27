@@ -14,10 +14,10 @@ struct ContentView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    GroupBox("Algorithm") {
-                        Picker("Algorithm", selection: $vm.selectedAlgorithmKey) {
+                    GroupBox(LocalizedStrings.algorithmSection) {
+                        Picker(LocalizedStrings.algorithmSection, selection: $vm.selectedAlgorithmKey) {
                             ForEach(ScheduleViewModel.AlgorithmKey.allCases) { key in
-                                Text(key.rawValue).tag(key)
+                                Text(key.displayName).tag(key)
                             }
                         }
                         .pickerStyle(.segmented)
@@ -25,46 +25,46 @@ struct ContentView: View {
                             vm.updateAlgorithm(for: vm.selectedAlgorithmKey)
                         }
                     }
-                    GroupBox("Time Window") {
+                    GroupBox(LocalizedStrings.timeWindowSection) {
                         HStack {
-                            Text("Hours limit")
+                            Text(LocalizedStrings.hoursLimit)
                             Spacer()
                             Stepper(value: $vm.hoursLimit, in: 1...48, step: 1) {
-                                Text("\(Int(vm.hoursLimit)) h")
+                                Text("\(Int(vm.hoursLimit)) \(LocalizedStrings.hoursUnit)")
                                     .monospacedDigit()
                             }
                         }
                     }
 
-                    GroupBox("Trucks (Inputs)") {
+                    GroupBox(LocalizedStrings.trucksInputsSection) {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(vm.trucks, id: \.id) { truck in
                                 HStack {
                                     Text(truck.id)
                                         .font(.headline)
                                     Spacer()
-                                    Text("Capacity: \(Int(truck.capacityKWh)) kWh")
+                                    Text(LocalizedStrings.capacityValue(Int(truck.capacityKWh)))
                                     Divider()
-                                    Text("Current: \(Int(truck.currentPercent))%")
+                                    Text(LocalizedStrings.currentValue(Int(truck.currentPercent)))
                                 }
                                 .accessibilityElement(children: .combine)
-                                .accessibilityLabel("Truck \(truck.id), capacity \(Int(truck.capacityKWh)) kilowatt-hours, current charge \(Int(truck.currentPercent)) percent")
+                                .accessibilityLabel(LocalizedStrings.truckAccessibilityLabel(id: truck.id, capacity: Int(truck.capacityKWh), currentPercent: Int(truck.currentPercent)))
                                 Divider()
                             }
                         }
                     }
 
-                    GroupBox("Chargers (Inputs)") {
+                    GroupBox(LocalizedStrings.chargersInputsSection) {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(vm.chargers, id: \.id) { charger in
                                 HStack {
                                     Text(charger.id)
                                         .font(.headline)
                                     Spacer()
-                                    Text("Rate: \(Int(charger.rateKW)) kW")
+                                    Text(LocalizedStrings.rateValue(Int(charger.rateKW)))
                                 }
                                 .accessibilityElement(children: .combine)
-                                .accessibilityLabel("Charger \(charger.id), rate \(Int(charger.rateKW)) kilowatts")
+                                .accessibilityLabel(LocalizedStrings.chargerAccessibilityLabel(id: charger.id, rate: Int(charger.rateKW)))
                                 Divider()
                             }
                         }
@@ -73,32 +73,32 @@ struct ContentView: View {
                     Button(action: { vm.runSchedule() }) {
                         HStack {
                             Image(systemName: "bolt.fill")
-                            Text("Compute Schedule")
+                            Text(LocalizedStrings.computeSchedule)
                         }
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
 
                     if let result = vm.result {
-                        GroupBox("Summary") {
+                        GroupBox(LocalizedStrings.summarySection) {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("Hours limit: \(Int(result.hoursLimit)) h")
-                                Text("Fully charged: \(result.trucksChargedCount)/\(vm.trucks.count)")
-                                Text("Algorithm: \(vm.selectedAlgorithmKey.rawValue)")
+                                Text(LocalizedStrings.hoursLimitValue(Int(result.hoursLimit)))
+                                Text(LocalizedStrings.fullyChargedValue(result.trucksChargedCount, vm.trucks.count))
+                                Text(LocalizedStrings.algorithmValue(vm.selectedAlgorithmKey.displayName))
                                 if !vm.unscheduledTrucks.isEmpty {
-                                    Text("Unscheduled: \(vm.unscheduledTrucks.map{ $0.id }.joined(separator: ", "))")
+                                    Text(LocalizedStrings.unscheduledValue(vm.unscheduledTrucks.map{ $0.id }.joined(separator: ", ")))
                                 }
                             }
                         }
 
-                        GroupBox("Per-Charger Schedule") {
+                        GroupBox(LocalizedStrings.perChargerScheduleSection) {
                             ScheduleView(schedule: result)
                         }
                     }
                 }
                 .padding()
             }
-            .navigationTitle("Fleet Scheduler")
+            .navigationTitle(LocalizedStrings.appTitle)
         }
     }
 }
@@ -108,6 +108,6 @@ struct ContentView: View {
         algorithm: GreedySchedulingAlgorithm(),
         trucks: SampleData.trucks,
         chargers: SampleData.chargers,
-        hoursLimit: 8
+        hoursLimit: SampleData.hoursLimit
     ))
 }

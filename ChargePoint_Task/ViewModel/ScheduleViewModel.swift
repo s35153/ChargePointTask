@@ -42,9 +42,19 @@ class ScheduleViewModel: ObservableObject {
 
 extension ScheduleViewModel {
     enum AlgorithmKey: String, CaseIterable, Identifiable {
-        case greedy = "Shortest Time First"
-        case maxEnergy = "Max Energy First"
+        case greedy
+        case maxEnergy
+        
         var id: String { rawValue }
+        
+        var displayName: String {
+            switch self {
+            case .greedy:
+                return LocalizedStrings.greedyAlgorithm
+            case .maxEnergy:
+                return LocalizedStrings.maxEnergyAlgorithm
+            }
+        }
     }
 
     func updateAlgorithm(for key: AlgorithmKey) {

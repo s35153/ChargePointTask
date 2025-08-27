@@ -19,6 +19,8 @@ enum SampleData {
         Charger(id: "C1", rateKW: 22),
         Charger(id: "C2", rateKW: 11)
     ]
+    
+    static let hoursLimit: Double = 8
 }
 
 

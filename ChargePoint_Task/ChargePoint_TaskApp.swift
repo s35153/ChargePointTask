@@ -15,7 +15,7 @@ struct ChargePoint_TaskApp: App {
                 algorithm: GreedySchedulingAlgorithm(),
                 trucks: SampleData.trucks,
                 chargers: SampleData.chargers,
-                hoursLimit: 8
+                hoursLimit: SampleData.hoursLimit
             ))
         }
     }

@@ -15,18 +15,18 @@ struct ScheduleView: View {
             LazyVStack(alignment: .leading, spacing: 12) {
                 ForEach(groupedByCharger.keys.sorted(), id: \.self) { chargerId in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Charger \(chargerId)")
+                        Text(LocalizedStrings.chargerTitle(chargerId))
                             .font(.headline)
                         ForEach(groupedByCharger[chargerId] ?? [], id: \.id) { assignment in
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("Truck \(assignment.truckId)")
+                                Text(LocalizedStrings.truckTitle(assignment.truckId))
                                     .font(.subheadline).bold()
                                 HStack {
-                                    Text("Start: \(assignment.startHour, specifier: "%.1f")h")
-                                    Text("End: \(assignment.endHour, specifier: "%.1f")h")
+                                    Text(LocalizedStrings.startValue(assignment.startHour))
+                                    Text(LocalizedStrings.endValue(assignment.endHour))
                                     Spacer()
                                     let duration = assignment.endHour - assignment.startHour
-                                    Text("Duration: \(duration, specifier: "%.1f")h")
+                                    Text(LocalizedStrings.durationValue(duration))
                                         .foregroundStyle(.secondary)
                                 }
                             }
