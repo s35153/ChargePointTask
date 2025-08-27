@@ -1,5 +1,5 @@
 //
-//  DomainModels+Extension.swift
+//  ScheduleModel+Extension.swift
 //  ChargePoint_Task
 //
 //  Created by Sheetal Jha on 27/08/25.
@@ -15,5 +15,11 @@ extension Truck {
 extension ScheduleResult {
     var trucksChargedCount: Int {
         fullyChargedTruckIds.count
+    }
+}
+
+extension DetailScheduleModel {
+    var unscheduledTrucks: [Truck] {
+        allTrucks.filter { !scheduleResult.fullyChargedTruckIds.contains($0.id) }
     }
 }

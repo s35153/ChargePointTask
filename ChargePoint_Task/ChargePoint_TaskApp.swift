@@ -9,6 +9,8 @@ import SwiftUI
 
 @main
 struct ChargePoint_TaskApp: App {
+    @StateObject private var router = AppRouter()
+    
     var body: some Scene {
         WindowGroup {
             ContentView(vm: ScheduleViewModel(
@@ -17,6 +19,7 @@ struct ChargePoint_TaskApp: App {
                 chargers: SampleData.chargers,
                 hoursLimit: SampleData.hoursLimit
             ))
+            .environmentObject(router)
         }
     }
 }

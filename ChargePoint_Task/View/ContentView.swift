@@ -9,9 +9,10 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject var vm: ScheduleViewModel
+    @EnvironmentObject private var router: AppRouter
 
     var body: some View {
-        NavigationView {
+        NavigationStack(path: $router.navigationPath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     GroupBox(LocalizedStrings.algorithmSection) {
@@ -70,7 +71,12 @@ struct ContentView: View {
                         }
                     }
 
-                    Button(action: { vm.runSchedule() }) {
+                    Button(action: { 
+                        vm.runSchedule()
+                        if let result = vm.result {
+                            router.navigate(to: .detailScheduler(result))
+                        }
+                    }) {
                         HStack {
                             Image(systemName: "bolt.fill")
                             Text(LocalizedStrings.computeSchedule)
@@ -78,27 +84,20 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
-
-                    if let result = vm.result {
-                        GroupBox(LocalizedStrings.summarySection) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text(LocalizedStrings.hoursLimitValue(Int(result.hoursLimit)))
-                                Text(LocalizedStrings.fullyChargedValue(result.trucksChargedCount, vm.trucks.count))
-                                Text(LocalizedStrings.algorithmValue(vm.selectedAlgorithmKey.displayName))
-                                if !vm.unscheduledTrucks.isEmpty {
-                                    Text(LocalizedStrings.unscheduledValue(vm.unscheduledTrucks.map{ $0.id }.joined(separator: ", ")))
-                                }
-                            }
-                        }
-
-                        GroupBox(LocalizedStrings.perChargerScheduleSection) {
-                            ScheduleView(schedule: result)
-                        }
-                    }
                 }
                 .padding()
             }
             .navigationTitle(LocalizedStrings.appTitle)
+            .navigationDestination(for: NavigationDestination.self) { destination in
+                switch destination {
+                case .detailScheduler(let result):
+                    DetailScheduleView(
+                        scheduleResult: result,
+                        allTrucks: vm.trucks,
+                        allChargers: vm.chargers
+                    )
+                }
+            }
         }
     }
 }
@@ -110,4 +109,5 @@ struct ContentView: View {
         chargers: SampleData.chargers,
         hoursLimit: SampleData.hoursLimit
     ))
+    .environmentObject(AppRouter())
 }

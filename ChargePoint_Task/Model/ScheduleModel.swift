@@ -1,5 +1,5 @@
 //
-//  DomainModels.swift
+//  ScheduleModel.swift
 //  ChargePoint_Task
 //
 //  Created by Sheetal Jha on 27/08/25.
@@ -24,10 +24,4 @@ struct Assignment: Hashable {
     let truckId: String
     let startHour: Double
     let endHour: Double
-}
-
-struct ScheduleResult {
-    let assignments: [Assignment]
-    let fullyChargedTruckIds: Set<String>
-    let hoursLimit: Double
 }
