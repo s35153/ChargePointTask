@@ -5,7 +5,7 @@
 //  Created by Sheetal Jha on 27/08/25.
 //
 
-import UIKit
+import Foundation
 
 struct PriorityQueue<Element> {
     private var elements: [Element] = []

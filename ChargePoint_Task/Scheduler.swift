@@ -7,45 +7,53 @@
 
 import Foundation
 
-struct GreedyScheduler {
-    static func schedule(trucks: [Truck], chargers: [Charger], hoursLimit: Double) -> ScheduleResult {
+protocol SchedulingAlgorithm {
+    func schedule(trucks: [Truck], chargers: [Charger], hoursLimit: Double) -> ScheduleResult
+}
+
+struct GreedySchedulingAlgorithm: SchedulingAlgorithm {
+    func schedule(trucks: [Truck], chargers: [Charger], hoursLimit: Double) -> ScheduleResult {
         // Sort trucks: shortest charging time first (greedy)
-        let sortedTrucks = trucks.sorted {
-            $0.energyNeededKWh < $1.energyNeededKWh
+        let sortedTrucks = trucks.sorted { lhs, rhs in
+            lhs.energyNeededKWh < rhs.energyNeededKWh
         }
-        
+
         // Min-heap of chargers (availableTime, Charger)
         var heap = PriorityQueue<(Double, Charger)>(sort: { $0.0 < $1.0 })
-        for c in chargers {
-            heap.push((0.0, c))
+        for charger in chargers {
+            heap.push((0.0, charger))
         }
-        
+
         var assignments: [Assignment] = []
         var chargedTrucks: Set<String> = []
-        
+
         for truck in sortedTrucks {
-            guard var (availTime, charger) = heap.pop() else { continue }
-            
-            let timeNeeded = truck.energyNeededKWh / charger.rateKW
-            let start = availTime
-            let end = availTime + timeNeeded
-            
-            if end <= hoursLimit {
-                let assignment = Assignment(chargerId: charger.id,
-                                            truckId: truck.id,
-                                            startHour: start,
-                                            endHour: end)
+            guard var (availableTime, charger) = heap.pop() else { continue }
+
+            let timeNeededHours = truck.energyNeededKWh / charger.rateKW
+            let startHour = availableTime
+            let endHour = availableTime + timeNeededHours
+
+            if endHour <= hoursLimit {
+                let assignment = Assignment(
+                    chargerId: charger.id,
+                    truckId: truck.id,
+                    startHour: startHour,
+                    endHour: endHour
+                )
                 assignments.append(assignment)
                 chargedTrucks.insert(truck.id)
-                availTime = end
+                availableTime = endHour
             }
-            
-            // push charger back
-            heap.push((availTime, charger))
+
+            // push charger back with updated availability (or unchanged if not used)
+            heap.push((availableTime, charger))
         }
-        
-        return ScheduleResult(assignments: assignments,
-                              fullyChargedTruckIds: chargedTrucks,
-                              hoursLimit: hoursLimit)
+
+        return ScheduleResult(
+            assignments: assignments,
+            fullyChargedTruckIds: chargedTrucks,
+            hoursLimit: hoursLimit
+        )
     }
 }

@@ -29,21 +29,9 @@
 		5CA482202E5F0CD30048488F /* ChargePoint_TaskUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChargePoint_TaskUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		5CA4823E2E5F109B0048488F /* Exceptions for "ChargePoint_Task" folder in "ChargePoint_Task" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-			);
-			target = 5CA482052E5F0CD00048488F /* ChargePoint_Task */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5CA482082E5F0CD00048488F /* ChargePoint_Task */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				5CA4823E2E5F109B0048488F /* Exceptions for "ChargePoint_Task" folder in "ChargePoint_Task" target */,
-			);
 			path = ChargePoint_Task;
 			sourceTree = "<group>";
 		};

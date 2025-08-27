@@ -8,25 +8,86 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var vm = ScheduleViewModel()
+
     var body: some View {
-        // mock trucks + chargers
-        let trucks = [
-            Truck(id: "T1", capacityKWh: 100, currentPercent: 20),
-            Truck(id: "T2", capacityKWh: 80, currentPercent: 50),
-            Truck(id: "T3", capacityKWh: 120, currentPercent: 10),
-            Truck(id: "T4", capacityKWh: 60, currentPercent: 70)
-        ]
-        
-        let chargers = [
-            Charger(id: "C1", rateKW: 22),
-            Charger(id: "C2", rateKW: 11)
-        ]
-        
-        let schedule = GreedyScheduler.schedule(trucks: trucks,
-                                                chargers: chargers,
-                                                hoursLimit: 8)
-        
-        ScheduleView(schedule: schedule)
+        NavigationView {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    GroupBox("Time Window") {
+                        HStack {
+                            Text("Hours limit")
+                            Spacer()
+                            Stepper(value: $vm.hoursLimit, in: 1...48, step: 1) {
+                                Text("\(Int(vm.hoursLimit)) h")
+                                    .monospacedDigit()
+                            }
+                        }
+                    }
+
+                    GroupBox("Trucks (Inputs)") {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(vm.trucks, id: \.id) { truck in
+                                HStack {
+                                    Text(truck.id)
+                                        .font(.headline)
+                                    Spacer()
+                                    Text("Capacity: \(Int(truck.capacityKWh)) kWh")
+                                    Divider()
+                                    Text("Current: \(Int(truck.currentPercent))%")
+                                }
+                                .accessibilityElement(children: .combine)
+                                .accessibilityLabel("Truck \(truck.id), capacity \(Int(truck.capacityKWh)) kilowatt-hours, current charge \(Int(truck.currentPercent)) percent")
+                                Divider()
+                            }
+                        }
+                    }
+
+                    GroupBox("Chargers (Inputs)") {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(vm.chargers, id: \.id) { charger in
+                                HStack {
+                                    Text(charger.id)
+                                        .font(.headline)
+                                    Spacer()
+                                    Text("Rate: \(Int(charger.rateKW)) kW")
+                                }
+                                .accessibilityElement(children: .combine)
+                                .accessibilityLabel("Charger \(charger.id), rate \(Int(charger.rateKW)) kilowatts")
+                                Divider()
+                            }
+                        }
+                    }
+
+                    Button(action: { vm.runSchedule() }) {
+                        HStack {
+                            Image(systemName: "bolt.fill")
+                            Text("Compute Schedule")
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+
+                    if let result = vm.result {
+                        GroupBox("Summary") {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Hours limit: \(Int(result.hoursLimit)) h")
+                                Text("Fully charged: \(result.trucksChargedCount)/\(vm.trucks.count)")
+                                if !vm.unscheduledTrucks.isEmpty {
+                                    Text("Unscheduled: \(vm.unscheduledTrucks.map{ $0.id }.joined(separator: ", "))")
+                                }
+                            }
+                        }
+
+                        GroupBox("Per-Charger Schedule") {
+                            ScheduleView(schedule: result)
+                        }
+                    }
+                }
+                .padding()
+            }
+            .navigationTitle("Fleet Scheduler")
+        }
     }
 }
 
