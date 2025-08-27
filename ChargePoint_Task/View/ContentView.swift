@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var vm = ScheduleViewModel()
+    @StateObject var vm: ScheduleViewModel
 
     var body: some View {
         NavigationView {
@@ -92,5 +92,10 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView(vm: ScheduleViewModel(
+        algorithm: GreedySchedulingAlgorithm(),
+        trucks: SampleData.trucks,
+        chargers: SampleData.chargers,
+        hoursLimit: 8
+    ))
 }

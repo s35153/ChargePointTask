@@ -11,7 +11,12 @@ import SwiftUI
 struct ChargePoint_TaskApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(vm: ScheduleViewModel(
+                algorithm: GreedySchedulingAlgorithm(),
+                trucks: SampleData.trucks,
+                chargers: SampleData.chargers,
+                hoursLimit: 8
+            ))
         }
     }
 }

@@ -1,5 +1,5 @@
 //
-//  SchedulingAlgorithm.swift
+//  GreedySchedulingAlgorithm.swift
 //  ChargePoint_Task
 //
 //  Created by Sheetal Jha on 27/08/25.
@@ -13,12 +13,10 @@ protocol SchedulingAlgorithm {
 
 struct GreedySchedulingAlgorithm: SchedulingAlgorithm {
     func schedule(trucks: [Truck], chargers: [Charger], hoursLimit: Double) -> ScheduleResult {
-        // Sort trucks: shortest charging time first (greedy)
         let sortedTrucks = trucks.sorted { lhs, rhs in
             lhs.energyNeededKWh < rhs.energyNeededKWh
         }
 
-        // Min-heap of chargers (availableTime, Charger)
         var heap = PriorityQueue<(Double, Charger)>(sort: { $0.0 < $1.0 })
         for charger in chargers {
             heap.push((0.0, charger))
@@ -46,7 +44,6 @@ struct GreedySchedulingAlgorithm: SchedulingAlgorithm {
                 availableTime = endHour
             }
 
-            // push charger back with updated availability (or unchanged if not used)
             heap.push((availableTime, charger))
         }
 

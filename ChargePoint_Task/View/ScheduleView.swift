@@ -12,7 +12,6 @@ struct ScheduleView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Use LazyVStack so this view sizes to its content within outer ScrollView
             LazyVStack(alignment: .leading, spacing: 12) {
                 ForEach(groupedByCharger.keys.sorted(), id: \.self) { chargerId in
                     VStack(alignment: .leading, spacing: 8) {

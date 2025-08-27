@@ -16,20 +16,14 @@ class ScheduleViewModel: ObservableObject {
     @Published var hoursLimit: Double = 8
     @Published var result: ScheduleResult?
 
-    init(algorithm: SchedulingAlgorithm = GreedySchedulingAlgorithm()) {
+    init(algorithm: SchedulingAlgorithm = GreedySchedulingAlgorithm(),
+         trucks: [Truck] = [],
+         chargers: [Charger] = [],
+         hoursLimit: Double = 8) {
         self.algorithm = algorithm
-        // Seed with sample data; evaluator can edit in code or UI
-        self.trucks = [
-            Truck(id: "T1", capacityKWh: 100, currentPercent: 20),
-            Truck(id: "T2", capacityKWh: 80, currentPercent: 50),
-            Truck(id: "T3", capacityKWh: 120, currentPercent: 10),
-            Truck(id: "T4", capacityKWh: 60, currentPercent: 70)
-        ]
-        self.chargers = [
-            Charger(id: "C1", rateKW: 22),
-            Charger(id: "C2", rateKW: 11)
-        ]
-        self.hoursLimit = 8
+        self.trucks = trucks
+        self.chargers = chargers
+        self.hoursLimit = hoursLimit
     }
 
     func runSchedule() {
